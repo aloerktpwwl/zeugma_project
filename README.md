@@ -1,4 +1,4 @@
-# zeugma_project
+# A Flythrough Application and Game for the Ancient Zeugma
 
 
 Alper Öztekin 221504003 |
