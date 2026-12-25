@@ -390,17 +390,17 @@ public sealed partial class InheritanceChestQuest : MonoBehaviour
             RefreshFragmentMarks();
             return;
         }
+        if (collected && keyboard?.jKey.wasPressedThisFrame == true)
+        {
+            SuspendControls();
+            stage = StoryStage.Guide;
+            return;
+        }
         if (travel.IsMounted) return;
 
         if (stage == StoryStage.Search && room && room.PlayerEntered)
         {
             StartCoroutine(PlayChestScene());
-            return;
-        }
-        if (collected && keyboard?.jKey.wasPressedThisFrame == true)
-        {
-            SuspendControls();
-            stage = StoryStage.Guide;
             return;
         }
         if (keyboard?.eKey.wasPressedThisFrame != true) return;
@@ -1212,7 +1212,7 @@ public sealed partial class InheritanceChestQuest : MonoBehaviour
         Cursor.visible = false;
     }
 
-    GUIStyle bodyStyle, headingStyle;
+    GUIStyle bodyStyle, headingStyle, objectiveStyle, shortcutStyle;
 
     void OnGUI()
     {
@@ -1260,10 +1260,8 @@ public sealed partial class InheritanceChestQuest : MonoBehaviour
                 : mosaic + "  •  Find the missing fragments  •  Search notes: J";
         }
 
-        GUI.Label(new Rect(16,42,Mathf.Max(0, Screen.width-132),24), objective);
-        GUI.Box(new Rect(Screen.width-112,16,96,23), "Inventory I");
-        if (lodestoneTaken && recoveredFragments < hiddenFragments.Length)
-            GUI.Label(new Rect(16,65,240,23), lodestoneEquipped ? "Lodestone: held" : "Take out lodestone: I");
+        DrawQuestHud(objective);
+
         if (!travel || travel.IsMounted) return;
         DrawBoxArrow();
         if (DrawSkiffHUD() || DrawLookoutHint()) return;
@@ -1277,6 +1275,39 @@ public sealed partial class InheritanceChestQuest : MonoBehaviour
             GUI.Box(new Rect(Screen.width/2-115,Screen.height-125,230,35),
                 CanRestorePortrait ? (PortraitRestored ? "Read father's final letter: E" : "Restore the portrait: E")
                     : collected ? "Read father's letter: E" : "Open chest: E");
+    }
+
+    void DrawQuestHud(string objective)
+    {
+        if (objectiveStyle == null)
+        {
+            objectiveStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                wordWrap = true,
+                alignment = TextAnchor.MiddleLeft,
+                padding = new RectOffset(0,0,0,0)
+            };
+            objectiveStyle.normal.textColor = Color.white;
+            shortcutStyle = new GUIStyle(objectiveStyle) { alignment = TextAnchor.MiddleCenter };
+        }
+
+        var inventoryRect = new Rect(Screen.width-164f,16f,148f,35f);
+        MapAndHorseController.DrawHudPlate(inventoryRect);
+        GUI.Label(inventoryRect,"Inventory I",shortcutStyle);
+
+        const float padding = 11f;
+        float maxTextWidth = Mathf.Max(1f,inventoryRect.x-28f-padding*2f);
+        float textWidth = Mathf.Min(objectiveStyle.CalcSize(new GUIContent(objective)).x,maxTextWidth);
+        float objectiveHeight = objectiveStyle.CalcHeight(new GUIContent(objective),textWidth+1f);
+        bool showLodestone = lodestoneTaken && recoveredFragments < hiddenFragments.Length;
+        var plate = new Rect(16f,16f,textWidth+padding*2f+1f,objectiveHeight+(showLodestone ? 22f : 0f)+padding*2f);
+        MapAndHorseController.DrawHudPlate(plate);
+        GUI.Label(new Rect(plate.x+padding,plate.y+padding,textWidth+1f,objectiveHeight),objective,objectiveStyle);
+        if (showLodestone)
+            GUI.Label(new Rect(plate.x+padding,plate.y+padding+objectiveHeight,textWidth+1f,22f),
+                lodestoneEquipped ? "Lodestone: held" : "Take out lodestone: I",objectiveStyle);
     }
 
     bool TryGetBoxArrowPosition(Camera camera, out Vector3 screen)

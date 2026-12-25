@@ -15,7 +15,7 @@ public sealed class MapAndHorseController : MonoBehaviour
     bool fishClueMapOpen;
     float standardMapSize;
     Vector3 standardMapOffset;
-    GUIStyle miniMapCaption;
+    GUIStyle miniMapCaption, miniMapShortcut;
     float nextMiniMapRefresh, nextFullMapRefresh, renderedMapSize;
     Vector3 renderedMapCenter;
     Vector3 miniMapCenter;
@@ -240,7 +240,7 @@ public sealed class MapAndHorseController : MonoBehaviour
         Vector3 planarDelta=transform.position-previousPosition; planarDelta.y=0;
         float speed=Time.deltaTime>0?planarDelta.magnitude/Time.deltaTime:0;
         previousPosition=transform.position;
-        float targetMovement=IsMounted&&speed>.03f?Mathf.Clamp01(speed/(6.8f*WorldScale*TravelerController.MountedSpeedMultiplier)):0;
+        float targetMovement=IsMounted&&speed>.03f?Mathf.Clamp01(speed/(TravelerController.MountedSpeed*WorldScale)):0;
         movementFraction=Mathf.MoveTowards(movementFraction,targetMovement,Time.deltaTime*6f);
         if(animatedHorse) animatedHorse.SetSpeed(targetMovement);
         stridePhase+=Time.deltaTime*Mathf.Lerp(4.5f,8f,targetMovement);
@@ -398,7 +398,7 @@ public sealed class MapAndHorseController : MonoBehaviour
     static Rect MiniMapRect()
     {
         float size = Mathf.Clamp(Screen.height * .18f, 84f, 144f);
-        return new Rect(16, Screen.height - size - 43f, size, size);
+        return new Rect(16, Screen.height - size - 56f, size, size);
     }
 
     static bool InsideMiniMap(Vector2 point)
@@ -445,15 +445,21 @@ public sealed class MapAndHorseController : MonoBehaviour
             miniMapCaption.normal.textColor = Color.white;
         }
         GUI.Label(new Rect(circle.x, circle.y + 5f, circle.width, 20f), "N", miniMapCaption);
-        var label = new Rect(circle.x, circle.yMax + 5f, circle.width, 22f);
-        GUI.DrawTexture(label, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
-                        new Color(.09f, .085f, .075f, .9f), 0f, 5f);
-        GUI.Label(label, "Map C", miniMapCaption);
+        miniMapShortcut ??= new GUIStyle(miniMapCaption) { fontSize = 16, fontStyle = FontStyle.Bold };
+        var label = new Rect(circle.x, circle.yMax + 6f, Mathf.Max(circle.width, 128f), 34f);
+        DrawHudPlate(label);
+        GUI.Label(label, "Map C", miniMapShortcut);
 
         if (Cursor.lockState != CursorLockMode.Locked &&
             GUI.Button(circle, GUIContent.none, GUIStyle.none) && over)
             SetMapOpen(true);
     }
+    internal static void DrawHudPlate(Rect area)
+    {
+        GUI.DrawTexture(area, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
+            new Color(.18f,.19f,.21f,.91f), 0f, 5f);
+    }
+
     Rect MapRect()
     {
         float width=Mathf.Min(900f,Screen.width-40f);

@@ -11,7 +11,8 @@ public sealed class TravelerController : MonoBehaviour
     internal const float LodestonePulseDuration = .46f;
     float lodestonePulseRemaining, lodestonePulseStrength;
     CharacterController controller;
-    internal const float MountedSpeedMultiplier = 5f;
+    internal const float MountedSpeed = 6.8f;
+    const float MountedSprintMultiplier = 1.75f;
     MapAndHorseController mapAndHorse;
     internal PoseidonHouse PoseidonRoom { get; private set; }
     internal bool OpeningActive { get; private set; }
@@ -228,8 +229,9 @@ public sealed class TravelerController : MonoBehaviour
             jumping=true; jumpElapsed=0f;
         }
         verticalSpeed+=Physics.gravity.y*ScaleFactor*Time.deltaTime;
-        float speed=(mounted ? (sprint?8.0f:6.8f)*MountedSpeedMultiplier : crouch?1.3f:sprint?4.7f:2.2f)*ScaleFactor;
-        planarVelocity=Vector3.MoveTowards(planarVelocity,direction*speed,(mounted?12f*MountedSpeedMultiplier:8f)*ScaleFactor*Time.deltaTime);
+        float speed = mounted ? MountedSpeed * (sprint ? MountedSprintMultiplier : 1f)
+            : crouch ? 1.3f : sprint ? 4.7f : 2.2f;
+        planarVelocity=Vector3.MoveTowards(planarVelocity,direction*speed*ScaleFactor,(mounted?12f:8f)*ScaleFactor*Time.deltaTime);
         var move=planarVelocity; move.y=verticalSpeed;
         var collision=controller.Move(move*Time.deltaTime);
         if (jumping && !jumpStart && verticalSpeed<=0 && (collision & CollisionFlags.Below)!=0)

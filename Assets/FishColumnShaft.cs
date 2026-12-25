@@ -154,7 +154,7 @@ internal sealed class FishColumnShaft : IDisposable
     internal void SetOpening(Vector3 intoRoom, float openness)
     {
         Vector3 sideways = Vector3.Cross(Vector3.up, intoRoom);
-        centerSection.localPosition = (intoRoom * .0235f + sideways * .0465f) * openness;
+        centerSection.localPosition = (intoRoom * .017f + sideways * .034f) * openness;
     }
 
     public void Dispose()
